@@ -1,3 +1,3 @@
 [workspace]
 resolver = "2"
-members = ["crates/null-gate"]
+members = ["crates/null-gate", "crates/null-knight"]
