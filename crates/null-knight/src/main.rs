@@ -1,98 +1,15 @@
-use serde::{Deserialize, Serialize};
-use std::{collections::BTreeSet, env, fs, process};
-
-#[derive(Debug, Deserialize, Serialize)]
-struct Job {
-    id: String,
-    employer: String,
-    title: String,
-    source_url: String,
-    verified_at: String,
-    location: String,
-    remote_us: bool,
-    salary_min_usd: Option<u64>,
-    salary_max_usd: Option<u64>,
-    requirements: Vec<String>,
-    status: String,
-}
-
-#[derive(Debug, Deserialize)]
-struct Evidence {
-    skill: String,
-    artifact: String,
-    verified: bool,
-}
-
-#[derive(Debug, Serialize)]
-struct MatchReport<'a> {
-    job_id: &'a str,
-    employer: &'a str,
-    title: &'a str,
-    matched: Vec<String>,
-    missing: Vec<String>,
-    coverage: f64,
-}
-
-fn fail(message: &str) -> ! {
-    eprintln!("null-knight: {message}");
-    process::exit(2);
-}
-
-fn read_json<T: for<'de> Deserialize<'de>>(path: &str) -> T {
-    let bytes = fs::read(path).unwrap_or_else(|e| fail(&format!("read {path}: {e}")));
-    serde_json::from_slice(&bytes).unwrap_or_else(|e| fail(&format!("parse {path}: {e}")))
-}
-
-fn validate_job(job: &Job) -> Result<(), String> {
-    for (name, value) in [
-        ("id", job.id.as_str()),
-        ("employer", job.employer.as_str()),
-        ("title", job.title.as_str()),
-        ("source_url", job.source_url.as_str()),
-        ("verified_at", job.verified_at.as_str()),
-        ("location", job.location.as_str()),
-        ("status", job.status.as_str()),
-    ] {
-        if value.trim().is_empty() { return Err(format!("{name} must not be empty")); }
-    }
-    if !(job.source_url.starts_with("https://") || job.source_url.starts_with("http://")) {
-        return Err("source_url must be an HTTP(S) URL".into());
-    }
-    if job.requirements.is_empty() { return Err("requirements must not be empty".into()); }
-    if let (Some(min), Some(max)) = (job.salary_min_usd, job.salary_max_usd) {
-        if min > max { return Err("salary_min_usd must not exceed salary_max_usd".into()); }
-    }
-    Ok(())
-}
-
-fn main() {
-    let args: Vec<String> = env::args().collect();
-    if args.len() < 3 { fail("usage: null-knight validate <jobs.json> | match <jobs.json> <evidence.json>"); }
-    match args[1].as_str() {
-        "validate" => {
-            let jobs: Vec<Job> = read_json(&args[2]);
-            if jobs.is_empty() { fail("jobs file contains no records"); }
-            let mut ids = BTreeSet::new();
-            for job in &jobs {
-                validate_job(job).unwrap_or_else(|e| fail(&format!("job {}: {e}", job.id)));
-                if !ids.insert(&job.id) { fail(&format!("duplicate job id: {}", job.id)); }
-            }
-            println!("validated {} job records", jobs.len());
-        }
-        "match" => {
-            if args.len() != 4 { fail("usage: null-knight match <jobs.json> <evidence.json>"); }
-            let jobs: Vec<Job> = read_json(&args[2]);
-            let evidence: Vec<Evidence> = read_json(&args[3]);
-            for job in &jobs { validate_job(job).unwrap_or_else(|e| fail(&format!("job {}: {e}", job.id))); }
-            let proven: BTreeSet<String> = evidence.into_iter().filter(|e| e.verified && !e.artifact.trim().is_empty()).map(|e| e.skill.to_lowercase()).collect();
-            let reports: Vec<MatchReport> = jobs.iter().map(|job| {
-                let matched: Vec<String> = job.requirements.iter().filter(|r| proven.contains(&r.to_lowercase())).cloned().collect();
-                let missing: Vec<String> = job.requirements.iter().filter(|r| !proven.contains(&r.to_lowercase())).cloned().collect();
-                let coverage = matched.len() as f64 / job.requirements.len() as f64;
-                MatchReport { job_id: &job.id, employer: &job.employer, title: &job.title, matched, missing, coverage }
-            }).collect();
-            println!("{}", serde_json::to_string_pretty(&reports).unwrap_or_else(|e| fail(&format!("serialize: {e}"))));
-        }
-        _ => fail("command must be validate or match"),
-    }
-}
+use serde::{Deserialize,Serialize};use std::{collections::{BTreeMap,BTreeSet},env,fs,process};
+#[derive(Debug,Deserialize,Serialize)]struct Job{id:String,employer:String,title:String,source_url:String,verified_at:String,location:String,remote_us:bool,salary_min_usd:Option<u64>,salary_max_usd:Option<u64>,requirements:Vec<String>,status:String}
+#[derive(Debug,Deserialize)]struct Evidence{skill:String,artifact:String,verified:bool}
+#[derive(Debug,Serialize)]struct MatchReport<'a>{job_id:&'a str,employer:&'a str,title:&'a str,matched:Vec<String>,missing:Vec<String>,coverage:f64}
+#[derive(Debug,Serialize)]struct RequirementPlan{requirement:String,cluster:String,proven:bool,suggested_task:String}
+#[derive(Debug,Serialize)]struct JobPlan<'a>{job_id:&'a str,employer:&'a str,title:&'a str,score:usize,plans:Vec<RequirementPlan>,prioritized_task:String}
+fn fail(s:&str)->!{eprintln!("null-knight: {s}");process::exit(2)}fn read_json<T:for<'de>Deserialize<'de>>(p:&str)->T{let b=fs::read(p).unwrap_or_else(|e|fail(&format!("read {p}: {e}")));serde_json::from_slice(&b).unwrap_or_else(|e|fail(&format!("parse {p}: {e}")))}
+fn validate_job(j:&Job)->Result<(),String>{for(n,v)in[("id",&j.id),("employer",&j.employer),("title",&j.title),("source_url",&j.source_url),("verified_at",&j.verified_at),("location",&j.location),("status",&j.status)]{if v.trim().is_empty(){return Err(format!("{n} must not be empty"));}}if !(j.source_url.starts_with("https://")||j.source_url.starts_with("http://")){return Err("source_url must be an HTTP(S) URL".into());}if j.requirements.is_empty(){return Err("requirements must not be empty".into());}if j.requirements.iter().any(|r|r.trim().is_empty()){return Err("requirements must not contain empty strings".into());}if let(Some(a),Some(b))=(j.salary_min_usd,j.salary_max_usd){if a>b{return Err("salary_min_usd must not exceed salary_max_usd".into());}}Ok(())}
+fn norm(s:&str)->String{s.to_lowercase().split_whitespace().collect::<Vec<_>>().join(" ")}
+fn cluster(r:&str)->&'static str{let s=r.to_lowercase();if ["rust","c++","zig","systems programming","memory safety","low-level"].iter().any(|x|s.contains(x)){"systems programming"}else if ["linux","kernel","unix","operating system"].iter().any(|x|s.contains(x)){"linux and operating systems"}else if ["distributed","consensus","replication","reliability","durable","fault tolerance"].iter().any(|x|s.contains(x)){"distributed systems and reliability"}else if ["performance","benchmark","profil","latency","throughput","optimization"].iter().any(|x|s.contains(x)){"performance engineering"}else if ["cloud","kubernetes","container","terraform","platform","deployment"].iter().any(|x|s.contains(x)){"cloud and platform engineering"}else if ["observability","monitor","metrics","tracing","logging"].iter().any(|x|s.contains(x)){"observability"}else if ["security","authorization","permission","threat","audit"].iter().any(|x|s.contains(x)){"security"}else if ["ai","agent","inference","llm","machine learning"].iter().any(|x|s.contains(x)){"AI infrastructure and agents"}else{"general engineering"}}
+fn task(c:&str,r:&str)->String{format!("Build a scoped, reproducible artifact demonstrating {r} in {c}; include automated tests, execution instructions, limitations and recorded validation evidence.")}
+fn proven(e:&[Evidence])->BTreeSet<String>{e.iter().filter(|x|x.verified&&!x.artifact.trim().is_empty()).map(|x|norm(&x.skill)).collect()}
+fn matching<'a>(j:&'a Job,p:&BTreeSet<String>)->MatchReport<'a>{let matched=j.requirements.iter().filter(|r|p.contains(&norm(r))).cloned().collect::<Vec<_>>();let missing=j.requirements.iter().filter(|r|!p.contains(&norm(r))).cloned().collect::<Vec<_>>();MatchReport{job_id:&j.id,employer:&j.employer,title:&j.title,coverage:matched.len() as f64/j.requirements.len() as f64,matched,missing}}
+fn make_plan<'a>(j:&'a Job,p:&BTreeSet<String>)->JobPlan<'a>{let items=j.requirements.iter().map(|r|{let c=cluster(r);let ok=p.contains(&norm(r));RequirementPlan{requirement:r.clone(),cluster:c.into(),proven:ok,suggested_task:if ok{"Verify evidence scope, integrity and freshness before reuse.".into()}else{task(c,r)}}}).collect::<Vec<_>>();let counts=items.iter().filter(|x|!x.proven).fold(BTreeMap::<String,usize>::new(),|mut m,x|{*m.entry(x.cluster.clone()).or_default()+=1;m});let best=counts.iter().max_by_key(|(_,n)|*n).map(|(k,_)|k.as_str()).unwrap_or("general engineering");let missing=items.iter().filter(|x|!x.proven).count();JobPlan{job_id:&j.id,employer:&j.employer,title:&j.title,score:items.len()-missing,prioritized_task:if missing==0{"Audit existing evidence for accuracy and recency.".into()}else{format!("Create one reusable portfolio artifact targeting {best}, with automated tests and reproducible evidence.")},plans:items}}
+fn main(){let a=env::args().collect::<Vec<_>>();if a.len()<3{fail("usage: null-knight validate <jobs.json> | match|plan <jobs.json> <evidence.json>");}match a[1].as_str(){"validate"=>{let j:Vec<Job>=read_json(&a[2]);if j.is_empty(){fail("jobs file contains no records");}let mut ids=BTreeSet::new();for x in &j{validate_job(x).unwrap_or_else(|e|fail(&format!("job {}: {e}",x.id)));if !ids.insert(&x.id){fail(&format!("duplicate job id: {}",x.id));}}println!("validated {} job records",j.len());},"match"|"plan"=>{if a.len()!=4{fail("usage: null-knight match|plan <jobs.json> <evidence.json>");}let j:Vec<Job>=read_json(&a[2]);let e:Vec<Evidence>=read_json(&a[3]);if j.is_empty(){fail("jobs file contains no records");}for x in &j{validate_job(x).unwrap_or_else(|v|fail(&format!("job {}: {v}",x.id)));}let p=proven(&e);if a[1]=="match"{let out=j.iter().map(|x|matching(x,&p)).collect::<Vec<_>>();println!("{}",serde_json::to_string_pretty(&out).unwrap_or_else(|e|fail(&e.to_string())));}else{let out=j.iter().map(|x|make_plan(x,&p)).collect::<Vec<_>>();println!("{}",serde_json::to_string_pretty(&out).unwrap_or_else(|e|fail(&e.to_string())));}},_=>fail("command must be validate, match or plan")}}
