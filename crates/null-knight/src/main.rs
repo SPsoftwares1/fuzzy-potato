@@ -67,7 +67,7 @@ fn validate_job(job: &Job) -> Result<(), String> {
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    if args.len() != 3 { fail("usage: null-knight validate <jobs.json> | match <jobs.json> <evidence.json> (see README usage below)"); }
+    if args.len() < 3 { fail("usage: null-knight validate <jobs.json> | match <jobs.json> <evidence.json>"); }
     match args[1].as_str() {
         "validate" => {
             let jobs: Vec<Job> = read_json(&args[2]);
