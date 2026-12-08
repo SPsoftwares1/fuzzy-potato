@@ -53,3 +53,24 @@ Research snapshot: 2026-12-07. These links are university-hosted course/catalog/
 - [MIT OpenCourseWare](https://ocw.mit.edu/): supplementary non-Ivy coursework. Individual course materials may carry Creative Commons licenses; verify each course and asset before reuse.
 
 These references are study sources. Null Knight stores links, original summaries, original implementations and measurements—not copies of book chapters, lecture slides, or assignments.
+
+## Research papers and research-group publication indexes
+
+Prioritize papers with author-hosted PDFs, USENIX proceedings, institutional repositories, or open-access proceedings. Verify each paper's reuse terms; a freely downloadable PDF is not automatically licensed for redistribution.
+
+- [Brown Systems Group publications](https://systems.cs.brown.edu/publications/index.html): current and historical systems research across distributed systems, OS, networks, security and data management. Use this as a paper discovery index.
+- [Brown ETOS research group](https://etos.cs.brown.edu/): OS, distributed systems, privacy, datacenter infrastructure, compilers and security; project and publication links provide concrete implementation targets.
+- [Malte Schwarzkopf's Brown-hosted PhD dissertation](https://cs.brown.edu/people/malte/pub/dissertations/phd-final.pdf): data-center operating systems, resource management, isolation and distributed infrastructure; map to worker scheduling, resource accounting and Wraith Mesh.
+- [How to Securely Share a Single Computer System Among Multiple Users](https://cs.brown.edu/~mph/HerlihyT87/herlihy87how.pdf): Brown-hosted historical paper on secrecy and integrity for long-lived shared data; use as a security model reference for Null Ledger and Hex Vault.
+- [Your Computer Is Already a Distributed System. Why Isn't Your OS?](https://www.usenix.org/legacy/events/hotos09/tech/full_papers/baumann/baumann_html/index.html): open USENIX paper on multicore hardware and distributed-system abstractions; use for architecture and scheduler design discussion.
+
+## Paper-to-artifact reading queue
+
+| Paper/research area | Questions to answer | Artifact |
+|---|---|---|
+| Distributed OS / data-center OS | What resources are named, allocated, isolated and recovered? | Scheduler resource model and failure-injection tests |
+| Shared-system security | What are the secrecy/integrity boundaries and attacker capabilities? | Hex Ward threat model and negative tests |
+| Multicore as distributed system | Which local assumptions fail under heterogeneity, latency and dynamic membership? | Scheduler contention benchmark and architecture note |
+| Brown systems research | Which measured bottleneck or correctness property is improved, and under what workload? | Reproduction attempt with raw data and limitations |
+
+No course solution, paper PDF, lecture recording, or copyrighted chapter is copied into this repository.
