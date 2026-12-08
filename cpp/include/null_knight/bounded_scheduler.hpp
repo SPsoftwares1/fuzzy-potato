@@ -7,6 +7,7 @@
 #include <functional>
 #include <future>
 #include <mutex>
+#include <memory>
 #include <stdexcept>
 #include <thread>
 #include <type_traits>
