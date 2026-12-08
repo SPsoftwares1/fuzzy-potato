@@ -43,3 +43,13 @@ Research snapshot: 2026-12-07. These links are university-hosted course/catalog/
 - Compiler: tokenizer/parser/IR pipeline, malformed input rejection, optimization correctness by differential tests.
 - Formal methods: state invariants for queue capacity, shutdown, framing and replicated transitions; property tests and model checks.
 - AI infrastructure: bounded inference concurrency, memory budgets, batching and throughput/latency tradeoffs with hardware/software context.
+
+## Open textbooks and reference texts (supplementary, not Ivy courses)
+
+- [Operating Systems: Three Easy Pieces (OSTEP)](https://pages.cs.wisc.edu/~remzi/OSTEP/): free online textbook covering virtualization, concurrency and persistence. The site permits free reading; check the book's stated license before redistributing or adapting chapters.
+- [The Linux Kernel documentation](https://docs.kernel.org/): freely accessible primary technical documentation, not a textbook; kernel docs and code have their own licensing notices.
+- [The Rustonomicon](https://doc.rust-lang.org/nomicon/): free official Rust reference for unsafe code and aliasing/ownership constraints; use the Rust project documentation license terms.
+- [The Rust Reference](https://doc.rust-lang.org/reference/): free language reference for language semantics and implementation work.
+- [MIT OpenCourseWare](https://ocw.mit.edu/): supplementary non-Ivy coursework. Individual course materials may carry Creative Commons licenses; verify each course and asset before reuse.
+
+These references are study sources. Null Knight stores links, original summaries, original implementations and measurements—not copies of book chapters, lecture slides, or assignments.
