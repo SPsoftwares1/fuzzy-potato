@@ -25,10 +25,10 @@ int main() {
         } catch (const null_knight::queue_full&) {
             rejected = true;
         }
-        assert(rejected);
+        if (!rejected) return 1;
         release.set_value();
-        assert(running.get() == 7);
-        assert(queued.get() == 11);
+        if (running.get() != 7) return 2;
+        if (queued.get() != 11) return 3;
         scheduler.shutdown();
         bool stopped = false;
         try {
@@ -36,7 +36,7 @@ int main() {
         } catch (const null_knight::scheduler_stopped&) {
             stopped = true;
         }
-        assert(stopped);
+        if (!stopped) return 4;
     }
 
     {
@@ -51,8 +51,8 @@ int main() {
         } catch (const std::runtime_error&) {
             exception_seen = true;
         }
-        assert(exception_seen);
-        assert(succeeding.get() == 42);
+        if (!exception_seen) return 5;
+        if (succeeding.get() != 42) return 6;
     }
 
     {
@@ -62,6 +62,6 @@ int main() {
             (void)scheduler.submit([&completed] { completed.fetch_add(1); });
         }
         scheduler.shutdown();
-        assert(completed.load() == 100);
+        if (completed.load() != 100) return 7;
     }
 }
